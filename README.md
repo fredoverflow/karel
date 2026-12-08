@@ -16,6 +16,10 @@ npm run dev
 Open http://localhost:5173. For a production build, run `npm run build` and
 then `npm start`; the app is served at http://localhost:3000.
 
+The browser app and Karel interpreter also run entirely client-side and are
+deployed to GitHub Pages from the `rewrite/node-express-svelte` branch:
+https://max9by.github.io/karel/
+
 ## Table of contents
 
 1. [Background](#background)

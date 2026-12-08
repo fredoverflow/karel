@@ -1,5 +1,7 @@
 <script>
   import { onDestroy, onMount } from 'svelte';
+  import { ProgramError, runProgram } from '../../server/engine.js';
+  import { copyWorld, levels as availableLevels } from '../../server/levels.js';
 
   const starterCode = `void karelsFirstProgram()
 {
@@ -9,7 +11,7 @@
 }
 `;
 
-  let levels = [];
+  let levels = availableLevels;
   let selectedId = 0;
   let level = null;
   let world = null;
@@ -17,7 +19,7 @@
   let draftWorld = null;
   let frames = [];
   let frameIndex = 0;
-  let status = 'Connecting to Karel server…';
+  let status = 'Ready';
   let busy = false;
   let playing = false;
   let statusError = false;
@@ -28,30 +30,12 @@
   $: level = levels.find((item) => item.id === Number(selectedId)) ?? null;
   $: world = frames[frameIndex] ?? draftWorld ?? level?.world ?? null;
 
-  onMount(async () => {
-    try {
-      const response = await fetch('/api/levels');
-      if (!response.ok) throw new Error(`Server returned ${response.status}`);
-      levels = await response.json();
-      draftWorld = copyWorld(levels[0].world);
-      source = localStorage.getItem('karel-code') ?? starterCode;
-      status = 'Ready';
-      statusError = false;
-    } catch (error) {
-      status = `Could not connect to Karel server: ${error.message}`;
-      statusError = true;
-    }
+  onMount(() => {
+    draftWorld = copyWorld(levels[0].world);
+    source = localStorage.getItem('karel-code') ?? starterCode;
   });
 
   onDestroy(() => stopPlayback());
-
-  function copyWorld(value) {
-    return {
-      ...value,
-      beepers: [...value.beepers],
-      walls: [...value.walls]
-    };
-  }
 
   function stopPlayback() {
     if (timer) clearInterval(timer);
@@ -84,31 +68,23 @@
     statusError = false;
   }
 
-  async function execute(autoplay) {
+  function execute(autoplay) {
     if (!level || busy) return;
     stopPlayback();
     persistSource();
     busy = true;
     status = 'Running program…';
     try {
-      const response = await fetch('/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source, levelId: level.id, world: draftWorld })
-      });
-      const result = await response.json();
-      frames = result.frames?.length ? result.frames : [copyWorld(draftWorld)];
-      frameIndex = response.ok ? 0 : frames.length - 1;
-      if (!response.ok) {
-        status = result.error ?? `Run failed (${response.status})`;
-        statusError = true;
-      } else {
-        status = `${result.message} · ${result.steps} steps`;
-        statusError = false;
-        if (autoplay && frames.length > 1) startPlayback();
-      }
+      const result = runProgram(source, level, draftWorld);
+      frames = result.frames;
+      frameIndex = 0;
+      status = `${result.message} · ${result.steps} steps`;
+      statusError = false;
+      if (autoplay && frames.length > 1) startPlayback();
     } catch (error) {
-      status = `Could not run program: ${error.message}`;
+      frames = error.frames?.length ? error.frames : [copyWorld(draftWorld)];
+      frameIndex = frames.length - 1;
+      status = error instanceof ProgramError ? error.message : `Program error: ${error.message}`;
       statusError = true;
     } finally {
       busy = false;
