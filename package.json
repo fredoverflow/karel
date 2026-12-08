@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "node --watch server/index.js",
-    "dev:web": "vite --config vite.config.js --root web",
+    "dev:web": "vite --config vite.config.js",
     "build": "vite build --config vite.config.js",
     "start": "node server/index.js",
     "test": "node --test"
