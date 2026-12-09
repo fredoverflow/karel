@@ -3,6 +3,23 @@
 
 ![hangTheLampions](https://i.imgur.com/EMKIohi.png)
 
+## Browser app (Node.js, Express, Svelte)
+
+The repository includes a browser-based Karel editor and world simulator.
+Install Node.js, then start the app from the repository root:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. For a production build, run `npm run build` and
+then `npm start`; the app is served at http://localhost:3000.
+
+The browser app and Karel interpreter also run entirely client-side and are
+deployed to GitHub Pages from the `rewrite/node-express-svelte` branch:
+https://max9by.github.io/karel/
+
 ## Table of contents
 
 1. [Background](#background)
