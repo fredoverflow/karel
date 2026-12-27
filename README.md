@@ -230,6 +230,40 @@ repeat (4)
 }
 ```
 
+### Between
+
+Have you ever seen this pattern in your code?
+```
+repeat (9)
+{
+    solveColumn();     // solve columns 1..9
+    moveForward();     // move between columns
+}
+solveColumn();         // solve column 10
+```
+Or this pattern?
+```
+repeat (10)
+{
+    solveColumn();     // solve columns 1..10
+    if (frontIsClear())
+    {
+        moveForward(); // move between columns
+    }
+}
+```
+Since 2027, there is a cleaner alternative:
+```
+repeat (10)
+{
+    solveColumn(); // 10 times
+}
+between
+{
+    moveForward(); //  9 times
+}
+```
+
 ### If/else
 
 Sometimes you only want to do something if some condition holds:
