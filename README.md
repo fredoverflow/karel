@@ -209,27 +209,24 @@ Deciding when a sequence of commands is worth extracting and choosing a good nam
 
 Instead of writing the same sequence of commands multiple times:
 ```
-void dance()
-{
-    moveForward();
-    turnLeft();
-    moveForward();
-    turnLeft();
-    moveForward();
-    turnLeft();
-    moveForward();
-    turnLeft();
-}
+moveForward();
+turnLeft();
+
+moveForward();
+turnLeft();
+
+moveForward();
+turnLeft();
+
+moveForward();
+turnLeft();
 ```
 you can use `repeat` and only write it once:
 ```
-void dance()
+repeat (4)
 {
-    repeat (4)
-    {
-        moveForward();
-        turnLeft();
-    }
+    moveForward();
+    turnLeft();
 }
 ```
 
