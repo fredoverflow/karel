@@ -16,7 +16,8 @@ private var currentCommandName = ""
 fun Parser.program(): Program {
     if (current != VOID) token.error(EXPECTED_VOID)
 
-    return sema(Program(list1Until(END_OF_INPUT, ::command)))
+    val commands = list1Until(END_OF_INPUT, ::command)
+    return sema(Program(commands))
 }
 
 fun Parser.command(): Command {
@@ -26,8 +27,9 @@ fun Parser.command(): Command {
         VOID -> {
             val void = accept()
             val identifier = expect(IDENTIFIER).emptyParens()
+            val body = block()
             currentCommandName = identifier.lexeme
-            sema(Command(void, identifier, block()))
+            sema(Command(void, identifier, body))
         }
 
         CLOSING_BRACE -> token.error("remove }\n\nThis closing brace has no opening partner")
@@ -48,15 +50,27 @@ fun Parser.command(): Command {
 }
 
 fun Parser.block(): Block {
-    return Block(expect(OPENING_BRACE), list0Until(CLOSING_BRACE, ::statement), accept())
+    return Block(
+        expect(OPENING_BRACE),
+        list0Until(CLOSING_BRACE, ::statement),
+        accept(),
+    )
 }
 
 fun Parser.statement(): Statement = when (current) {
     IDENTIFIER -> sema(Call(accept().emptyParens()).semicolon())
 
-    REPEAT -> Repeat(accept(), parenthesized { expect(NUMBER).toInt(2 until 256) }, block())
+    REPEAT -> Repeat(
+        accept(),
+        parenthesized { expect(NUMBER).toInt(2 until 256) },
+        block(),
+    )
 
-    WHILE -> While(accept(), parenthesized(::disjunction), block())
+    WHILE -> While(
+        accept(),
+        parenthesized(::disjunction),
+        block(),
+    )
 
     IF -> ifThenElse()
 
@@ -76,13 +90,18 @@ fun Parser.statement(): Statement = when (current) {
 }
 
 fun Parser.ifThenElse(): IfThenElse {
-    return IfThenElse(expect(IF), parenthesized(::disjunction), block(), optional(ELSE) {
-        when (current) {
-            OPENING_BRACE -> block()
+    return IfThenElse(
+        accept(),
+        parenthesized(::disjunction),
+        block(),
+        optional(ELSE) {
+            when (current) {
+                OPENING_BRACE -> block()
 
-            IF -> ifThenElse()
+                IF -> ifThenElse()
 
-            else -> previous.error("else must be followed by { or if")
-        }
-    })
+                else -> previous.error("else must be followed by { or if")
+            }
+        },
+    )
 }
